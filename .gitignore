@@ -1,0 +1,6 @@
+data.plain.json
+.passcode
+sync_wx.py
+encrypt.mjs
+.DS_Store
+node_modules/
