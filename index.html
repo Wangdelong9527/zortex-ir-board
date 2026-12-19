@@ -428,6 +428,7 @@
             <option value="fa">生态 / FA 渠道</option>
             <option value="s-only">只看 S 级核心</option>
           </select>
+          <button class="btn" id="btnToggleUnreplied" title="默认仅显示已回复/推进中的机构；有新回复时会自动弹出">👁 隐藏未回复中</button>
           <button class="btn btn-green-soft" id="btnRefresh">↻ 立即刷新</button>
           <button class="btn btn-purple-soft" id="btnContext">项目上下文</button>
           <button class="btn btn-active" id="btnViewBento">一屏总览</button>
@@ -549,12 +550,15 @@ const TYPE_META = {
   soe: { label: '含国资',    color: '#D93025', bg: '#FCE8E6' },
 };
 
+const REPLIED_STAGES = new Set(['dd', 'scheduled', 'replied']);
+
 let boardData = null;
 let activePass = '';
 let lastUpdatedAt = '';
 let pollTimer = null;
 let activeView = 'bento';
 let reviewSubTab = 'meetings'; // 'meetings' | 'playbook'
+let showUnreplied = false; // 默认隐藏未回复/待触达/储备池，有回复自动弹出
 let selectedMeetingId = '';
 let transcriptSearch = '';
 let speakerFilter = 'all'; // 'all' | 'investor' | 'self'
@@ -658,12 +662,30 @@ function renderAll() {
   }).join('');
 
   const total = items.length || 1;
-  const active = items.filter(i => i.stage !== 'hold').length;
-  document.getElementById('funnelSummary').textContent = `活跃推进 ${active} 家 / 总池 ${items.length} 条`;
-  document.getElementById('funnelBar').innerHTML = STAGES.map(st => {
+  const repliedCount = items.filter(i => REPLIED_STAGES.has(i.stage)).length;
+  const hiddenCount = items.length - repliedCount;
+  const q = document.getElementById('searchInput').value.trim();
+  const visibleStages = (showUnreplied || q) ? STAGES : STAGES.filter(st => REPLIED_STAGES.has(st.id));
+
+  const toggleBtn = document.getElementById('btnToggleUnreplied');
+  if (toggleBtn) {
+    if (showUnreplied) {
+      toggleBtn.classList.add('btn-active');
+      toggleBtn.textContent = `👁 全部显示（含未回复 ${hiddenCount}）`;
+    } else {
+      toggleBtn.classList.remove('btn-active');
+      toggleBtn.textContent = `🙈 已隐藏未回复 (${hiddenCount})`;
+    }
+  }
+
+  document.getElementById('funnelSummary').textContent = showUnreplied
+    ? `已回复 ${repliedCount} 家 / 总池 ${items.length} 条`
+    : `仅显示已回复 ${repliedCount} 家（已隐藏未回复 ${hiddenCount} 条）`;
+  document.getElementById('funnelBar').innerHTML = visibleStages.map(st => {
     const cnt = items.filter(i => i.stage === st.id).length;
     if (!cnt) return '';
-    return `<span title="${st.title}: ${cnt}" style="width:${(cnt/total*100).toFixed(1)}%;background:${st.color}"></span>`;
+    const denom = showUnreplied ? total : (repliedCount || 1);
+    return `<span title="${st.title}: ${cnt}" style="width:${(cnt/denom*100).toFixed(1)}%;background:${st.color}"></span>`;
   }).join('');
 
   const list = getFiltered();
@@ -675,7 +697,7 @@ function renderAll() {
   const rBadge = document.getElementById('reviewCountBadge');
   if (rBadge) rBadge.textContent = mtgCount ? `(${mtgCount})` : '';
 
-  document.getElementById('bentoGrid').innerHTML = STAGES.map(st => {
+  document.getElementById('bentoGrid').innerHTML = visibleStages.map(st => {
     const group = list.filter(i => i.stage === st.id);
     return `
       <div class="stage-card">
@@ -707,7 +729,7 @@ function renderAll() {
       </div>`;
   }).join('');
 
-  document.getElementById('dossierView').innerHTML = STAGES.map(st => {
+  document.getElementById('dossierView').innerHTML = visibleStages.map(st => {
     const group = list.filter(i => i.stage === st.id);
     if (!group.length) return '';
     return `
@@ -1178,6 +1200,11 @@ document.getElementById('btnContext').onclick = toggleContext;
 document.getElementById('searchInput').oninput = renderAll;
 document.getElementById('typeFilter').onchange = renderAll;
 
+document.getElementById('btnToggleUnreplied').onclick = () => {
+  showUnreplied = !showUnreplied;
+  renderAll();
+  showToast(showUnreplied ? '已展开未回复与储备池' : '已隐藏未回复机构，仅显示已回复推进');
+};
 document.getElementById('btnViewBento').onclick = () => switchView('bento');
 document.getElementById('btnViewDossier').onclick = () => switchView('dossier');
 document.getElementById('btnViewReview').onclick = () => switchView('review');
