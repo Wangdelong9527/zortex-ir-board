@@ -270,14 +270,66 @@
       padding: 10px 12px; font-size: 12px; display: flex; flex-direction: column; gap: 4px;
     }
 
-    .mtg-tabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .mtg-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 900px) { .mtg-tabs { grid-template-columns: 1fr; } }
     .mtg-tab {
-      border: 1px solid var(--border); background: var(--bg); color: var(--text-2);
-      padding: 7px 13px; border-radius: 12px; font-size: 12.5px; font-weight: 600;
-      cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; gap: 7px;
+      border: 1.5px solid var(--border); background: var(--bg); color: var(--text);
+      padding: 11px 14px; border-radius: 14px; text-align: left;
+      cursor: pointer; transition: 0.15s; display: flex; flex-direction: column; gap: 5px;
     }
-    .mtg-tab:hover { border-color: var(--g-blue); background: var(--surface); }
-    .mtg-tab.active { background: var(--g-blue); border-color: var(--g-blue); color: #fff; }
+    .mtg-tab:hover { border-color: var(--g-blue); background: var(--surface); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .mtg-tab.active { background: #EEF4FF; border-color: var(--g-blue); box-shadow: 0 0 0 2px rgba(26,115,232,0.14); }
+    .mtg-tab-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .mtg-tab-pair { font-size: 13.5px; font-weight: 800; color: var(--text); line-height: 1.35; }
+    .mtg-tab-status { font-size: 11.5px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .rv-subtabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .rv-subtab {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
+      padding: 7px 15px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.15s;
+      box-shadow: var(--shadow-sm);
+    }
+    .rv-subtab:hover { background: var(--surface-alt); }
+    .rv-subtab.active { background: var(--g-purple); border-color: var(--g-purple); color: #fff; }
+
+    .matchup-banner {
+      display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: stretch;
+      background: linear-gradient(135deg, #F6FAFF 0%, #FAF5FF 100%);
+      border: 1.5px solid #D7E3FC; border-radius: 14px; padding: 14px 16px;
+    }
+    @media (max-width: 780px) { .matchup-banner { grid-template-columns: 1fr; } }
+    .side-box {
+      background: var(--surface); border: 1px solid var(--border-soft); border-radius: 12px;
+      padding: 10px 13px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .side-box.ours { border-left: 4px solid var(--g-green-bright); }
+    .side-box.theirs { border-left: 4px solid var(--g-purple); }
+    .side-label { font-size: 11px; font-weight: 800; letter-spacing: 0.3px; text-transform: uppercase; }
+    .side-box.ours .side-label { color: var(--g-green); }
+    .side-box.theirs .side-label { color: var(--g-purple); }
+    .person-pill { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+    .person-pill strong { font-size: 14px; color: var(--text); }
+    .person-pill span { font-size: 12px; color: var(--muted); }
+    .matchup-vs {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      padding: 0 6px; text-align: center;
+    }
+    .vs-circle {
+      width: 34px; height: 34px; border-radius: 50%; background: var(--g-blue); color: #fff;
+      font-size: 15px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .vs-meta { font-size: 11px; color: var(--muted); font-weight: 600; max-width: 150px; line-height: 1.35; }
+    .pending-banner {
+      background: #FEF7E0; border: 1px solid #FAD265; border-left: 4px solid var(--g-yellow);
+      border-radius: 10px; padding: 9px 12px; font-size: 12px; color: #5B3800; line-height: 1.55; margin-bottom: 8px;
+    }
+    .inv-recap-link {
+      display: inline-flex; align-items: center; gap: 5px; margin-top: 5px;
+      font-size: 11.5px; font-weight: 700; color: var(--g-purple); background: var(--g-purple-soft);
+      padding: 2px 9px; border-radius: 999px; border: none; cursor: pointer; transition: 0.15s;
+    }
+    .inv-recap-link:hover { background: var(--g-purple); color: #fff; }
 
     .mtg-meta-grid {
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
@@ -380,7 +432,7 @@
           <button class="btn btn-purple-soft" id="btnContext">项目上下文</button>
           <button class="btn btn-active" id="btnViewBento">一屏总览</button>
           <button class="btn" id="btnViewDossier">完整档案</button>
-          <button class="btn" id="btnViewReview">🎙 复盘报告 &amp; 逐字稿 <span id="reviewCountBadge" style="font-size:11px;opacity:0.85;"></span></button>
+          <button class="btn" id="btnViewReview">🎙 会谈复盘 &amp; 逐字稿 <span id="reviewCountBadge" style="font-size:11px;opacity:0.85;"></span></button>
           <button class="btn btn-blue-soft" id="btnCopySummary">复制周报</button>
         </div>
       </header>
@@ -502,6 +554,7 @@ let activePass = '';
 let lastUpdatedAt = '';
 let pollTimer = null;
 let activeView = 'bento';
+let reviewSubTab = 'meetings'; // 'meetings' | 'playbook'
 let selectedMeetingId = '';
 let transcriptSearch = '';
 let speakerFilter = 'all'; // 'all' | 'investor' | 'self'
@@ -647,6 +700,7 @@ function renderAll() {
                 </div>
                 <div class="inv-meta">下一步：${esc(it.next)}</div>
                 <div class="inv-sub">背景：${esc(it.firmIntro)}</div>
+                ${linkedM ? `<button class="inv-recap-link" onclick="event.stopPropagation();jumpToMeeting('${linkedM.id}')">🎙 对谈复盘：${esc(linkedM.dialogueLabel || linkedM.attendees)} →</button>` : ''}
               </div>`;
           }).join('') : `<div style="padding:18px;text-align:center;font-size:12px;color:var(--muted);">暂无匹配记录</div>`}
         </div>
@@ -701,10 +755,214 @@ function renderReviewView() {
   const q = transcriptSearch.trim();
   const qLow = q.toLowerCase();
 
-  let html = '';
+  let html = `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+      <div class="rv-subtabs">
+        <button class="rv-subtab ${reviewSubTab === 'meetings' ? 'active' : ''}" onclick="setReviewSubTab('meetings')">🎙 单场对谈复盘（${meetings.length} 场）</button>
+        <button class="rv-subtab ${reviewSubTab === 'playbook' ? 'active' : ''}" onclick="setReviewSubTab('playbook')">📊 跨机构复盘总纲 &amp; Q&amp;A 口径库</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        ${report ? `<button class="btn btn-blue-soft" onclick="copyReviewReport()">📋 复制团队复盘总纲</button>` : ''}
+      </div>
+    </div>
+  `;
 
-  // Part 1: Cross-institution Team Review & Learning Report
-  if (report) {
+  if (reviewSubTab === 'meetings') {
+    // Part 1 (Default): Individual Meeting Recaps — Who talked with whom + clean 5-part recap
+    html += `
+      <div class="rv-card" id="meetingDetailAnchor">
+        <div class="rv-head">
+          <div>
+            <div class="rv-title">🎙 投资人单场对谈复盘（明确标注「我方 ↔ 对方」与核心复盘）</div>
+            <div class="rv-sub">点击下方任一场次，查看「谁和谁对谈 → 一句话结论 → 对方核心提问 → 亮点与短板纠偏 → 行动待办 → 精校逐字稿」</div>
+          </div>
+          <div class="search-pill">
+            <svg width="14" height="14" fill="none" stroke="#5F6368" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="transcriptSearchInput" type="text" style="width:210px;" value="${esc(transcriptSearch)}" placeholder="搜索逐字稿 / 提问关键词..." oninput="onTranscriptSearch(this.value)" />
+          </div>
+        </div>
+
+        <div class="mtg-tabs">
+          ${meetings.map(m => {
+            const isSel = curM && m.id === curM.id;
+            const badgeText = m.transcriptSourceType === 'pending_tencent'
+              ? '⏳ 腾讯会议纪要同步中'
+              : (m.hasTranscript ? '🎙 含精校逐字稿' : '📝 复盘记录');
+            const badgeBg = m.transcriptSourceType === 'pending_tencent' ? '#FEF7E0' : '#E6F4EA';
+            const badgeCol = m.transcriptSourceType === 'pending_tencent' ? '#B06000' : '#1E8E3E';
+            return `
+              <button class="mtg-tab ${isSel ? 'active' : ''}" onclick="selectMeeting('${m.id}')">
+                <div class="mtg-tab-top">
+                  <span>📅 ${esc(m.date)} · ${esc((m.timeRange || '').split('（')[0])}</span>
+                  <span class="chip" style="background:${badgeBg};color:${badgeCol};">${badgeText}</span>
+                </div>
+                <div class="mtg-tab-pair">${esc(m.dialogueLabel || `${m.org} · ${m.investor}`)}</div>
+                <div class="mtg-tab-status">${esc(m.status || '')}</div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+    `;
+
+    if (curM) {
+      const ov = curM.overview || {};
+      const ourSide = curM.ourSide || [];
+      const invSide = curM.investorSide || [];
+      const goodItems = (ov.techAndPitchIntro || []).filter(tp => tp.assessment !== 'warn');
+      const warnItems = (ov.techAndPitchIntro || []).filter(tp => tp.assessment === 'warn');
+      const rawTs = curM.transcript || [];
+      const filteredTs = rawTs.filter(u => {
+        if (speakerFilter !== 'all' && u.role !== speakerFilter) return false;
+        if (qLow) return `${u.time} ${u.speaker} ${u.text}`.toLowerCase().includes(qLow);
+        return true;
+      });
+      const isPendingAudio = curM.transcriptSourceType === 'pending_tencent';
+
+      html += `
+        <div class="matchup-banner">
+          <div class="side-box ours">
+            <div class="side-label">🟢 我方参会（Zortex Vision）</div>
+            ${ourSide.length ? ourSide.map(p => `
+              <div class="person-pill"><strong>${esc(p.name)}</strong><span>${esc(p.title)}</span></div>
+            `).join('') : `<div class="person-pill"><strong>${esc(curM.attendees || 'Eric')}</strong></div>`}
+          </div>
+          <div class="matchup-vs">
+            <div class="vs-circle">↔</div>
+            <div class="vs-meta">${esc(curM.date)}<br/>${esc((curM.timeRange || '').split('（')[0])}<br/>${esc(curM.channel || '')}</div>
+          </div>
+          <div class="side-box theirs">
+            <div class="side-label">🟣 对方参会（${esc(curM.org)}）</div>
+            ${invSide.length ? invSide.map(p => `
+              <div class="person-pill"><strong>${esc(p.name)}</strong><span>${esc(p.title)}</span></div>
+              ${p.reportsTo ? `<div style="font-size:12px;color:#5F259F;font-weight:600;">↳ 决策链：${esc(p.reportsTo)}</div>` : ''}
+            `).join('') : `<div class="person-pill"><strong>${esc(curM.investor)}</strong></div>`}
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <span class="chip" style="background:#E8F0FE;color:#1A73E8;">${esc(curM.tier)}</span>
+            <span class="chip" style="background:${curM.statusLevel === 'done' ? '#E6F4EA' : '#FEF7E0'};color:${curM.statusLevel === 'done' ? '#1E8E3E' : '#B06000'};">${esc(curM.status)}</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            ${ov.kwunSummary ? `<button class="btn btn-green-soft" onclick="copyMeetingKwun('${curM.id}')">📋 复制发 Kwun 摘要</button>` : ''}
+            <button class="btn btn-purple-soft" onclick="copySingleMeetingReport('${curM.id}')">📋 复制本场复盘</button>
+            ${rawTs.length ? `<button class="btn btn-blue-soft" onclick="copySingleTranscript('${curM.id}')">📋 复制${isPendingAudio ? '时间线' : '完整逐字稿'}</button>` : ''}
+            ${curM.minutesUrl ? `<a class="btn" href="${esc(curM.minutesUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${curM.minutesUrl.includes('feishu') ? '🔗 飞书妙记' : '🔗 腾讯会议链接'}</a>` : ''}
+          </div>
+        </div>
+
+        <div class="rv-exec">
+          <div style="font-size:12px;font-weight:800;color:#1A73E8;">一、本场核心结论（一句话复盘）</div>
+          <div class="rv-exec-item">${esc(ov.conclusion || '')}</div>
+          <div style="font-size:11.5px;color:var(--muted);">完整决策链：${esc(curM.decisionLine || '')}</div>
+        </div>
+
+        <div>
+          <div class="mtg-sec-title" style="margin-bottom:8px;">
+            <span>二、对方核心提问与深层顾虑（共 ${(ov.investorQuestions || []).length} 个关键点）</span>
+          </div>
+          <div class="doubt-grid">
+            ${(ov.investorQuestions || []).map(iq => `
+              <div class="doubt-card yellow">
+                <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
+                  <div class="doubt-q">${esc(iq.title)}</div>
+                  <span class="chip" style="background:#E8F0FE;color:#1A73E8;">${esc(iq.timestamp)}</span>
+                </div>
+                <div class="doubt-row"><span class="doubt-label">对方深层顾虑：</span>${esc(iq.doubt)}</div>
+                <div class="doubt-row"><span class="doubt-label">我方当时回应：</span>${esc(iq.ourAnswer)}</div>
+                <div class="doubt-row" style="background:#fff;padding:6px 8px;border-radius:8px;border:1px solid var(--border-soft);"><span class="doubt-label" style="color:#8430CE;">复盘标准动作：</span>${esc(iq.followup)}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div>
+          <div class="mtg-sec-title" style="margin-bottom:8px;"><span>三、本场复盘：有效亮点 vs 暴露短板与避坑</span></div>
+          <div class="rv-two-col">
+            <div class="rv-col-box">
+              <div class="rv-col-title" style="color:#1E8E3E;">✅ 打动对方的有效讲法与实证</div>
+              ${goodItems.length ? goodItems.map(tp => `
+                <div class="rv-mini good">
+                  <div class="rv-mini-title">
+                    <span>${esc(tp.dimension)}</span>
+                    <span class="chip" style="background:#E6F4EA;color:#1E8E3E;">${esc(tp.timestamp)}</span>
+                  </div>
+                  <div class="rv-mini-body">${esc(tp.content)}</div>
+                  <div class="rv-mini-meta">👍 效果：${esc(tp.note)}</div>
+                </div>
+              `).join('') : `<div style="font-size:12px;color:var(--muted);">暂无单独拆条</div>`}
+            </div>
+            <div class="rv-col-box">
+              <div class="rv-col-title" style="color:#D93025;">⚠️ 暴露的短板与下场避坑纠偏</div>
+              ${warnItems.map(tp => `
+                <div class="rv-mini red">
+                  <div class="rv-mini-title">
+                    <span>${esc(tp.dimension)}</span>
+                    <span class="chip" style="background:#FCE8E6;color:#D93025;">${esc(tp.timestamp)} · 需纠偏</span>
+                  </div>
+                  <div class="rv-mini-body">${esc(tp.content)}</div>
+                  <div class="rv-mini-meta">${esc(tp.note)}</div>
+                </div>
+              `).join('')}
+              ${(ov.lessonsAndPitfalls || []).map((l, idx) => `
+                <div class="rv-mini yellow">
+                  <div class="rv-mini-body"><strong>避坑 ${idx + 1}：</strong>${esc(l)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        ${(curM.actionItems && curM.actionItems.length) ? `
+          <div>
+            <div class="mtg-sec-title" style="margin-bottom:8px;"><span>四、本场明确待办与下一步分工</span></div>
+            <div class="action-grid">
+              ${curM.actionItems.map(a => `
+                <div class="action-card">
+                  <div style="display:flex;justify-content:space-between;gap:6px;font-weight:700;color:#8A4B00;">
+                    <span>👤 ${esc(a.owner)}</span>
+                    <span>⏰ ${esc(a.deadline)}</span>
+                  </div>
+                  <div style="color:#3C2A00;line-height:1.55;">${esc(a.task)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <div>
+          <div class="mtg-sec-title" style="margin-bottom:8px;">
+            <span>${isPendingAudio ? `五、已核验会前/会后关键记录（共 ${rawTs.length} 条 · 腾讯会议完整音频纪要拉取中）` : `五、精校完整逐字稿（共 ${rawTs.length} 段${q ? ` · 当前命中 ${filteredTs.length} 段` : ''}）`}</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button class="pill-mini ${speakerFilter === 'all' ? 'active' : ''}" onclick="setSpeakerFilter('all')">全部对话</button>
+              <button class="pill-mini ${speakerFilter === 'investor' ? 'active' : ''}" onclick="setSpeakerFilter('investor')">只看对方提问</button>
+              <button class="pill-mini ${speakerFilter === 'self' ? 'active' : ''}" onclick="setSpeakerFilter('self')">只看我方发言</button>
+            </div>
+          </div>
+          ${isPendingAudio
+            ? `<div class="pending-banner">⏳ <strong>腾讯会议音频纪要拉取中：</strong>${esc(curM.transcriptNote || '')}</div>`
+            : (curM.transcriptNote ? `<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">ℹ️ ${esc(curM.transcriptNote)}</div>` : '')
+          }
+          <div class="ts-list">
+            ${filteredTs.length ? filteredTs.map(u => {
+              const sideTag = u.role === 'investor' ? '对方' : '我方';
+              return `
+                <div class="ts-row ${esc(u.role || 'self')}">
+                  <span class="ts-time">${esc(u.time)}</span>
+                  <span class="ts-spk">[${sideTag}] ${esc(u.speaker)}</span>
+                  <div class="ts-txt">${highlightText(u.text, q)}</div>
+                </div>
+              `;
+            }).join('') : `<div style="padding:20px;text-align:center;font-size:12.5px;color:var(--muted);background:var(--bg);border-radius:10px;">${rawTs.length ? '当前筛选/关键词下无匹配记录' : '本场暂无逐字稿（会后自动精校入库）'}</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    html += `</div>`;
+  } else if (report) {
+    // Part 2 (Sub-tab): Cross-institution Team Review & Standard Q&A Playbook
     html += `
       <div class="rv-card">
         <div class="rv-head">
@@ -712,19 +970,16 @@ function renderReviewView() {
             <div class="rv-title">📊 ${esc(report.title)}</div>
             <div class="rv-sub">${esc(report.subtitle || '')}${report.updatedAt ? ` · 更新于 ${esc(report.updatedAt)}` : ''}</div>
           </div>
-          <div style="display:flex;gap:7px;flex-wrap:wrap;">
-            <button class="btn btn-blue-soft" onclick="copyReviewReport()">📋 复制团队复盘学习报告</button>
-          </div>
         </div>
 
         <div class="rv-exec">
-          <div style="font-size:12px;font-weight:700;color:#1A73E8;">⚡ 一分钟总览（给全团队的核心复盘结论）</div>
+          <div style="font-size:12px;font-weight:700;color:#1A73E8;">⚡ 一分钟总览（跨场次汇总给全团队的核心复盘结论）</div>
           ${(report.executiveSummary || []).map((line, i) => `<div class="rv-exec-item"><strong>${i + 1}.</strong> ${esc(line)}</div>`).join('')}
         </div>
 
         <div class="rv-two-col">
           <div class="rv-col-box">
-            <div class="rv-col-title" style="color:#1E8E3E;">✅ 我方技术与产品怎么介绍的 · 有效打动对方的亮点</div>
+            <div class="rv-col-title" style="color:#1E8E3E;">✅ 经多场验证有效的介绍亮点</div>
             ${(report.pitchWorkedWell || []).map(p => `
               <div class="rv-mini good">
                 <div class="rv-mini-title"><span>${esc(p.topic)}</span></div>
@@ -735,7 +990,7 @@ function renderReviewView() {
           </div>
 
           <div class="rv-col-box">
-            <div class="rv-col-title" style="color:#EA4335;">⚠️ 暴露的话术短板与避坑处方（下场必须改进）</div>
+            <div class="rv-col-title" style="color:#EA4335;">⚠️ 跨场次暴露的话术短板与避坑红线</div>
             ${(report.pitchGapsAndFixes || []).map(g => {
               const tagMap = { red: ['红线纠偏', '#FCE8E6', '#D93025'], yellow: ['技术必补', '#FEF7E0', '#B06000'], blue: ['话术升级', '#E8F0FE', '#1A73E8'] };
               const tg = tagMap[g.severity] || tagMap.blue;
@@ -746,7 +1001,7 @@ function renderReviewView() {
                     <span class="chip" style="background:${tg[1]};color:${tg[2]}">${tg[0]}</span>
                   </div>
                   <div class="rv-mini-meta">📍 现场实证：${esc(g.evidence)}</div>
-                  <div class="rv-mini-body"><strong>💡 改进口径：</strong>${esc(g.fix)}</div>
+                  <div class="rv-mini-body"><strong>💡 标准改法：</strong>${esc(g.fix)}</div>
                 </div>
               `;
             }).join('')}
@@ -755,7 +1010,7 @@ function renderReviewView() {
 
         <div>
           <div class="mtg-sec-title" style="margin-bottom:10px;">
-            <span>❓ 投资人高频问题与深层疑惑全清单（跨机构沉淀 · 团队口径对齐）</span>
+            <span>❓ 投资人高频问题与标准答法库（全员口径对齐）</span>
             <span class="chip" style="background:#F3E8FD;color:#8430CE;">共 ${(report.investorDoubts || []).length} 题</span>
           </div>
           <div class="doubt-grid">
@@ -769,7 +1024,7 @@ function renderReviewView() {
                     <span class="chip" style="background:${sv[1]};color:${sv[2]}">${sv[0]}</span>
                   </div>
                   <div style="font-size:11.5px;color:var(--muted);">提问方：${esc(d.orgs)}</div>
-                  <div class="doubt-row"><span class="doubt-label">投资人深层疑惑：</span>${esc(d.deepConcern)}</div>
+                  <div class="doubt-row"><span class="doubt-label">投资人深层顾虑：</span>${esc(d.deepConcern)}</div>
                   <div class="doubt-row"><span class="doubt-label">当时现场回应：</span>${esc(d.currentResponse)}</div>
                   <div class="doubt-row" style="background:#fff;padding:7px 9px;border-radius:8px;border:1px solid var(--border-soft);"><span class="doubt-label" style="color:#1A73E8;">标准答法 / 行动：</span>${esc(d.standardAnswer)}</div>
                 </div>
@@ -780,7 +1035,7 @@ function renderReviewView() {
 
         ${(report.teamActionItems && report.teamActionItems.length) ? `
           <div>
-            <div class="mtg-sec-title" style="margin-bottom:10px;"><span>🎯 下周硬仗前团队学习与准备分工</span></div>
+            <div class="mtg-sec-title" style="margin-bottom:10px;"><span>🎯 下周硬仗前全团队准备分工</span></div>
             <div class="action-grid">
               ${report.teamActionItems.map(a => `
                 <div class="action-card">
@@ -798,132 +1053,16 @@ function renderReviewView() {
     `;
   }
 
-  // Part 2: Individual Meeting Overview + Cleaned Full Transcript
-  html += `
-    <div class="rv-card" id="meetingDetailAnchor">
-      <div class="rv-head">
-        <div>
-          <div class="rv-title">🎙 单场会谈复盘总览 + 精校完整逐字稿</div>
-          <div class="rv-sub">每场结构统一为「总览结论 → 我方技术怎么介绍的 → 投资人提问与疑惑 → 复盘避坑 → 精校完整逐字稿」</div>
-        </div>
-        <div class="search-pill">
-          <svg width="14" height="14" fill="none" stroke="#5F6368" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="transcriptSearchInput" type="text" style="width:210px;" value="${esc(transcriptSearch)}" placeholder="搜索逐字稿 / 提问关键词..." oninput="onTranscriptSearch(this.value)" />
-        </div>
-      </div>
-
-      <div class="mtg-tabs">
-        ${meetings.map(m => `
-          <button class="mtg-tab ${curM && m.id === curM.id ? 'active' : ''}" onclick="selectMeeting('${m.id}')">
-            <span>${esc(m.date)} · ${esc(m.org.split(' ')[0])}（${esc(m.investor.split('（')[0])}）</span>
-            <span class="chip" style="background:${curM && m.id === curM.id ? 'rgba(255,255,255,0.22)' : (m.hasTranscript ? '#E6F4EA' : '#FEF7E0')};color:${curM && m.id === curM.id ? '#fff' : (m.hasTranscript ? '#1E8E3E' : '#B06000')};">${m.hasTranscript ? '含精校逐字稿' : (m.statusLevel === 'done' ? '含实测复盘·待补录制' : '改期待续')}</span>
-          </button>
-        `).join('')}
-      </div>
-  `;
-
-  if (curM) {
-    const ov = curM.overview || {};
-    const rawTs = curM.transcript || [];
-    const filteredTs = rawTs.filter(u => {
-      if (speakerFilter !== 'all' && u.role !== speakerFilter) return false;
-      if (qLow) {
-        return `${u.time} ${u.speaker} ${u.text}`.toLowerCase().includes(qLow);
-      }
-      return true;
-    });
-
-    html += `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 12px;background:#F8FAFD;border:1px solid var(--border);border-radius:12px;">
-        <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
-          <strong style="font-size:14.5px;">${esc(curM.org)} · ${esc(curM.investor)}</strong>
-          <span class="chip" style="background:#E8F0FE;color:#1A73E8;">${esc(curM.tier)}</span>
-          <span class="chip" style="background:${curM.statusLevel === 'done' ? '#E6F4EA' : '#FEF7E0'};color:${curM.statusLevel === 'done' ? '#1E8E3E' : '#B06000'};">${esc(curM.status)}</span>
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          ${ov.kwunSummary ? `<button class="btn btn-green-soft" onclick="copyMeetingKwun('${curM.id}')">📋 复制发 Kwun 摘要</button>` : ''}
-          <button class="btn btn-purple-soft" onclick="copySingleMeetingReport('${curM.id}')">📋 复制本场复盘</button>
-          ${rawTs.length ? `<button class="btn btn-blue-soft" onclick="copySingleTranscript('${curM.id}')">📋 复制完整逐字稿</button>` : ''}
-          ${curM.minutesUrl ? `<a class="btn" href="${esc(curM.minutesUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${curM.minutesUrl.includes('feishu') ? '🔗 飞书妙记' : '🔗 会议链接'}</a>` : ''}
-        </div>
-      </div>
-
-      <div class="mtg-meta-grid">
-        <div><span class="doubt-label">会谈时间：</span>${esc(curM.date)} ${esc(curM.timeRange)}</div>
-        <div><span class="doubt-label">参会人：</span>${esc(curM.attendees)}</div>
-        <div style="grid-column:1/-1;"><span class="doubt-label">决策链条：</span>${esc(curM.decisionLine)}</div>
-        <div style="grid-column:1/-1;"><span class="doubt-label">核心结论：</span>${esc(ov.conclusion || '')}</div>
-      </div>
-
-      <div>
-        <div class="mtg-sec-title" style="margin-bottom:8px;"><span>一、我方技术与产品介绍方式复盘（怎么讲的）</span></div>
-        <div class="doubt-grid">
-          ${(ov.techAndPitchIntro || []).map(tp => `
-            <div class="rv-mini ${tp.assessment === 'warn' ? 'red' : 'good'}">
-              <div class="rv-mini-title">
-                <span>${esc(tp.dimension)}</span>
-                <span class="chip" style="background:${tp.assessment === 'warn' ? '#FCE8E6' : '#E6F4EA'};color:${tp.assessment === 'warn' ? '#D93025' : '#1E8E3E'};">${esc(tp.timestamp)} · ${tp.assessment === 'warn' ? '⚠️ 需纠偏' : '✅ 有效亮点'}</span>
-              </div>
-              <div class="rv-mini-body">${esc(tp.content)}</div>
-              <div class="rv-mini-meta">${esc(tp.note)}</div>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      <div>
-        <div class="mtg-sec-title" style="margin-bottom:8px;"><span>二、投资人提出的问题与深层疑惑</span></div>
-        <div class="doubt-grid">
-          ${(ov.investorQuestions || []).map(iq => `
-            <div class="doubt-card yellow">
-              <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
-                <div class="doubt-q">${esc(iq.title)}</div>
-                <span class="chip" style="background:#E8F0FE;color:#1A73E8;">${esc(iq.timestamp)}</span>
-              </div>
-              <div class="doubt-row"><span class="doubt-label">对方深层疑惑：</span>${esc(iq.doubt)}</div>
-              <div class="doubt-row"><span class="doubt-label">我方当时回应：</span>${esc(iq.ourAnswer)}</div>
-              <div class="doubt-row" style="background:#fff;padding:6px 8px;border-radius:8px;border:1px solid var(--border-soft);"><span class="doubt-label" style="color:#8430CE;">复盘跟进：</span>${esc(iq.followup)}</div>
-            </div>
-          `).join('')}
-        </div>
-      </div>
-
-      ${(ov.lessonsAndPitfalls && ov.lessonsAndPitfalls.length) ? `
-        <div class="rv-exec" style="background:#FEF7E0;border-color:#FAD265;border-left-color:#F9AB00;">
-          <div style="font-size:12px;font-weight:700;color:#8A4B00;">三、本场复盘学习与下场避坑指南</div>
-          ${ov.lessonsAndPitfalls.map((l, idx) => `<div class="rv-exec-item" style="color:#3C2A00;"><strong>${idx + 1}.</strong> ${esc(l)}</div>`).join('')}
-        </div>
-      ` : ''}
-
-      <div>
-        <div class="mtg-sec-title" style="margin-bottom:8px;">
-          <span>四、精校完整逐字稿（共 ${rawTs.length} 段${q ? ` · 当前命中 ${filteredTs.length} 段` : ''}）</span>
-          <div style="display:flex;gap:6px;align-items:center;">
-            <button class="pill-mini ${speakerFilter === 'all' ? 'active' : ''}" onclick="setSpeakerFilter('all')">全部对话</button>
-            <button class="pill-mini ${speakerFilter === 'investor' ? 'active' : ''}" onclick="setSpeakerFilter('investor')">只看投资人提问</button>
-            <button class="pill-mini ${speakerFilter === 'self' ? 'active' : ''}" onclick="setSpeakerFilter('self')">只看我方介绍</button>
-          </div>
-        </div>
-        ${curM.transcriptNote ? `<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">ℹ️ ${esc(curM.transcriptNote)}</div>` : ''}
-        <div class="ts-list">
-          ${filteredTs.length ? filteredTs.map(u => `
-            <div class="ts-row ${esc(u.role || 'self')}">
-              <span class="ts-time">${esc(u.time)}</span>
-              <span class="ts-spk">${esc(u.speaker)}</span>
-              <div class="ts-txt">${highlightText(u.text, q)}</div>
-            </div>
-          `).join('') : `<div style="padding:20px;text-align:center;font-size:12.5px;color:var(--muted);background:var(--bg);border-radius:10px;">${rawTs.length ? '当前筛选/关键词下无匹配逐字稿段落' : '本场暂无逐字稿（会后自动精校入库）'}</div>`}
-        </div>
-      </div>
-    `;
-  }
-
-  html += `</div>`;
   root.innerHTML = html;
 }
 
+function setReviewSubTab(tab) {
+  reviewSubTab = tab;
+  renderReviewView();
+}
 function selectMeeting(id) {
   selectedMeetingId = id;
+  reviewSubTab = 'meetings';
   renderReviewView();
 }
 function onTranscriptSearch(val) {
@@ -948,6 +1087,7 @@ function switchView(view) {
 function jumpToMeeting(meetingId) {
   closeDrawer();
   selectedMeetingId = meetingId;
+  reviewSubTab = 'meetings';
   switchView('review');
   renderReviewView();
   setTimeout(() => {
@@ -979,18 +1119,21 @@ function copySingleMeetingReport(id) {
   if (!m) return;
   const ov = m.overview || {};
   const lines = [
-    `# 会谈复盘｜${m.date} ${m.org}（${m.investor}）`,
-    `- 状态：${m.status}`,
+    `# 会谈复盘｜${m.date} ${m.dialogueLabel || `${m.org}（${m.investor}）`}`,
+    `- 对谈双方：${m.dialogueLabel || m.attendees}`,
+    `- 会议形式：${m.channel || m.timeRange}`,
     `- 决策链：${m.decisionLine}`,
-    `- 结论：${ov.conclusion || ''}`,
-    '\n## 我方技术与产品介绍复盘'
+    `- 状态：${m.status}`,
+    `- 核心结论：${ov.conclusion || ''}`,
+    '\n## 一、对方核心提问与深层顾虑'
   ];
+  (ov.investorQuestions || []).forEach(q => lines.push(`- **${q.title}**（${q.timestamp}）\n  - 顾虑：${q.doubt}\n  - 回应：${q.ourAnswer}\n  - 跟进：${q.followup}`));
+  lines.push('\n## 二、亮点与短板纠偏');
   (ov.techAndPitchIntro || []).forEach(t => lines.push(`- [${t.timestamp}] **${t.dimension}**：${t.content}（点评：${t.note}）`));
-  lines.push('\n## 投资人问题与疑惑');
-  (ov.investorQuestions || []).forEach(q => lines.push(`- **${q.title}**（${q.timestamp}）\n  - 疑惑：${q.doubt}\n  - 回应：${q.ourAnswer}\n  - 跟进：${q.followup}`));
-  lines.push('\n## 复盘学习与避坑');
+  lines.push('\n## 三、避坑与行动待办');
   (ov.lessonsAndPitfalls || []).forEach((l, i) => lines.push(`${i + 1}. ${l}`));
-  navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('✅ 已复制本场复盘总览'));
+  (m.actionItems || []).forEach(a => lines.push(`- [${a.owner}｜${a.deadline}] ${a.task}`));
+  navigator.clipboard.writeText(lines.join('\n')).then(() => showToast('✅ 已复制本场复盘'));
 }
 function copySingleTranscript(id) {
   const m = (boardData?.meetings || []).find(x => x.id === id);
@@ -1019,8 +1162,8 @@ function openDrawer(id) {
   const mBox = document.getElementById('dMeetingBox');
   if (linkedM) {
     mBox.style.display = 'block';
-    document.getElementById('dMeetingBadge').textContent = linkedM.hasTranscript ? `🎙 精校逐字稿 (${(linkedM.transcript || []).length}段)` : (linkedM.statusLevel === 'done' ? `📝 实测复盘 (${(linkedM.transcript || []).length}条时间线)` : '📝 会谈复盘占位');
-    document.getElementById('dMeetingSummary').textContent = (linkedM.overview && linkedM.overview.conclusion) || linkedM.status || '';
+    document.getElementById('dMeetingBadge').textContent = linkedM.transcriptSourceType === 'pending_tencent' ? '⏳ 腾讯会议纪要同步中' : (linkedM.hasTranscript ? `🎙 精校逐字稿 (${(linkedM.transcript || []).length}段)` : '📝 会谈复盘');
+    document.getElementById('dMeetingSummary').innerHTML = `<div style="font-weight:700;color:#1F1F1F;margin-bottom:4px;">对谈双方：${esc(linkedM.dialogueLabel || linkedM.attendees)}</div><div>${esc((linkedM.overview && linkedM.overview.conclusion) || linkedM.status || '')}</div>`;
     document.getElementById('btnJumpToMeeting').onclick = () => jumpToMeeting(linkedM.id);
   } else {
     mBox.style.display = 'none';
