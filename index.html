@@ -816,7 +816,7 @@ function renderReviewView() {
         ${meetings.map(m => `
           <button class="mtg-tab ${curM && m.id === curM.id ? 'active' : ''}" onclick="selectMeeting('${m.id}')">
             <span>${esc(m.date)} · ${esc(m.org.split(' ')[0])}（${esc(m.investor.split('（')[0])}）</span>
-            <span class="chip" style="background:${curM && m.id === curM.id ? 'rgba(255,255,255,0.22)' : (m.hasTranscript ? '#E6F4EA' : '#FEF7E0')};color:${curM && m.id === curM.id ? '#fff' : (m.hasTranscript ? '#1E8E3E' : '#B06000')};">${m.hasTranscript ? '含精校逐字稿' : '改期待续'}</span>
+            <span class="chip" style="background:${curM && m.id === curM.id ? 'rgba(255,255,255,0.22)' : (m.hasTranscript ? '#E6F4EA' : '#FEF7E0')};color:${curM && m.id === curM.id ? '#fff' : (m.hasTranscript ? '#1E8E3E' : '#B06000')};">${m.hasTranscript ? '含精校逐字稿' : (m.statusLevel === 'done' ? '含实测复盘·待补录制' : '改期待续')}</span>
           </button>
         `).join('')}
       </div>
@@ -844,7 +844,7 @@ function renderReviewView() {
           ${ov.kwunSummary ? `<button class="btn btn-green-soft" onclick="copyMeetingKwun('${curM.id}')">📋 复制发 Kwun 摘要</button>` : ''}
           <button class="btn btn-purple-soft" onclick="copySingleMeetingReport('${curM.id}')">📋 复制本场复盘</button>
           ${rawTs.length ? `<button class="btn btn-blue-soft" onclick="copySingleTranscript('${curM.id}')">📋 复制完整逐字稿</button>` : ''}
-          ${curM.minutesUrl ? `<a class="btn" href="${esc(curM.minutesUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">🔗 飞书妙记</a>` : ''}
+          ${curM.minutesUrl ? `<a class="btn" href="${esc(curM.minutesUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${curM.minutesUrl.includes('feishu') ? '🔗 飞书妙记' : '🔗 会议链接'}</a>` : ''}
         </div>
       </div>
 
@@ -1019,7 +1019,7 @@ function openDrawer(id) {
   const mBox = document.getElementById('dMeetingBox');
   if (linkedM) {
     mBox.style.display = 'block';
-    document.getElementById('dMeetingBadge').textContent = linkedM.hasTranscript ? `🎙 精校逐字稿 (${(linkedM.transcript || []).length}段)` : '📝 会谈复盘占位';
+    document.getElementById('dMeetingBadge').textContent = linkedM.hasTranscript ? `🎙 精校逐字稿 (${(linkedM.transcript || []).length}段)` : (linkedM.statusLevel === 'done' ? `📝 实测复盘 (${(linkedM.transcript || []).length}条时间线)` : '📝 会谈复盘占位');
     document.getElementById('dMeetingSummary').textContent = (linkedM.overview && linkedM.overview.conclusion) || linkedM.status || '';
     document.getElementById('btnJumpToMeeting').onclick = () => jumpToMeeting(linkedM.id);
   } else {
