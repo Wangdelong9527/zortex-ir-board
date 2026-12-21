@@ -440,25 +440,28 @@
 
       <section class="context-panel" id="contextPanel">
         <div class="ctx-head">
-          <h2>📌 本轮融资上下文与团队统一口径</h2>
-          <button class="link-btn" onclick="toggleContext()">收起上下文</button>
+          <h2>📌 本轮融资上下文与团队统一口径（已对齐 12/21 新版简介）</h2>
+          <div style="display:flex;gap:12px;align-items:center;">
+            <button class="btn btn-blue-soft" style="padding:4px 11px;font-size:12px;" onclick="copyOfficialPitch()">📋 一键复制对外标准简介</button>
+            <button class="link-btn" onclick="toggleContext()">收起上下文</button>
+          </div>
         </div>
         <div class="ctx-grid">
           <div class="ctx-card" style="border-left-color:#1A73E8">
-            <h3 style="color:#1A73E8">1. 产品核心定位</h3>
-            <strong>Vision</strong> 是 Zortex 研发的、可连接任何 AI 软硬件的<strong>端侧个人世界模型</strong>（非通用世界模型）。通过 200+ 本地连接器与自研预测算法，成为能代表用户行动的个人智能底座。
+            <h3 style="color:#1A73E8">1. 核心定位：AI 时代下一代超级分发入口</h3>
+            <strong>端侧个人世界模型（Personal World Model）</strong>，瞄准 AI 时代下一个 Google / 字节跳动级分发入口——<strong>【不是】简单的 Personal Agent 或 MCP Server</strong>（MCP 只是对外标准插口）。
           </div>
           <div class="ctx-card" style="border-left-color:#34A853">
-            <h3 style="color:#1E8E3E">2. 核心增长与技术壁垒</h3>
-            上线累计激活 <strong>10 万+</strong>，深度用户（接入 ≥50 源）<strong>7 日留存 91%</strong>；100% 本地加密运行（$0 自建推理 GPU）；底层开源刷新 <strong>438 项矩阵乘法基准纪录</strong>（GitHub 可复现）。
+            <h3 style="color:#1E8E3E">2. 端侧引擎与自然增长壁垒</h3>
+            全量数据 <strong>100% 留本地</strong>，用 <strong>&lt;80MB 内存</strong>的端侧引擎实时构建可跨所有 AI 平台与硬件迁移的个人大脑（$0 自建推理 GPU）；自然跑出 <strong>10 万+ 激活、深度用户 91% 七日留存</strong>，底层刷新 <strong>438 项矩阵乘法世界纪录</strong>。
           </div>
           <div class="ctx-card" style="border-left-color:#8430CE">
-            <h3 style="color:#8430CE">3. 商业模式：AI 时代的 Plaid</h3>
-            个人本地版永久免费铺装机；当期靠<strong>高敏机构标准本地版 + 可选端到端加密云同步</strong>拿现金流；中期向 AI 应用/硬件收<strong>按量授权与预装费</strong>；终局做忠于用户的买方代理交易路由。
+            <h3 style="color:#8430CE">3. 演进路径：短期 Plaid → 长期分发底座</h3>
+            PC 时代 Google 靠搜索意图、移动时代字节靠推荐算法拿走分发权；大模型水电化后，所有 Agent 与硬件（眼镜/耳机/机器人）干活前都须先问最懂用户的“大脑”。<strong>短期切入 AI 时代 Plaid</strong>，长期拿下新一代意图与服务分发生态位。
           </div>
           <div class="ctx-card" style="border-left-color:#EA4335">
             <h3 style="color:#EA4335">4. 融资架构与推进原则</h3>
-            本轮目标 <strong>$1.5M 种子轮</strong>，香港/海外主体瞄准全球化上市。<strong>优先美元与一线市场化双币基金</strong>，谨慎评估含强国资限制的条款；会谈一律投屏 3 分钟跨源穿透 Demo，直出 Aha Moment。
+            本轮目标 <strong>$1.5M 种子轮</strong>，香港/海外主体瞄准全球化上市。<strong>优先美元与一线市场化双币基金</strong>，严守国内数据合规红线；会谈一律投屏 3 分钟跨源穿透 Demo，直出 Aha Moment。
           </div>
         </div>
       </section>
@@ -1194,6 +1197,16 @@ function openDrawer(id) {
 }
 function closeDrawer() { document.getElementById('drawerBackdrop').classList.remove('open'); }
 document.getElementById('drawerBackdrop').onclick = e => { if (e.target.id === 'drawerBackdrop') closeDrawer(); };
+
+const OFFICIAL_PITCH = `我们在做 Zortex，定位是 AI 时代的「端侧个人世界模型（Personal World Model）」，瞄准的是 AI 时代下一个 Google / 字节跳动级别的超级分发入口，而【不是】简单的 personal agent 或者 mcp server。
+
+底层判断很简单：PC 时代 Google 靠「搜索意图」拿走了分发权，移动时代字节靠「推荐算法」拿走了分发权；而到了 AI Agent 时代，底层大模型会迅速水电化、随时可换，真正卡住万亿级生态咽喉的，是唯一真正懂你“是谁、在干嘛、怎么下决策”的个人上下文与世界模型底座——以后所有 Agent、桌面软件和 AI 硬件（眼镜/耳机/机器人）替用户干活、调用服务和完成交易，都必须先问这个最懂用户的“大脑”。
+
+Zortex 通过最前沿的自研算法和持续扩张的连接器工厂，把用户散落在微信、邮件、文档和各家 AI 的全量数据 100% 留在本地，用不到 80MB 内存的端侧引擎实时构建可跨所有 AI 平台和硬件迁移的“个人世界模型”。短期切入 AI 时代的 Plaid（统一上下文底座），长期拿下最贴近用户、最高效的新一代意图与服务分发生态位。目前已经自然跑出 10 万+ 激活、深度用户 91% 七日留存。`;
+
+function copyOfficialPitch() {
+  navigator.clipboard.writeText(OFFICIAL_PITCH).then(() => showToast('✅ 已复制 12/21 最新标准对外简介'));
+}
 
 function toggleContext() { document.getElementById('contextPanel').classList.toggle('hidden'); }
 document.getElementById('btnContext').onclick = toggleContext;
