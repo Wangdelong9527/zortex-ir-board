@@ -199,6 +199,27 @@
     .wk-b-title { font-size: 12.5px; font-weight: 800; color: var(--text); line-height: 1.35; }
     .wk-b-loc { font-size: 11px; color: var(--muted); line-height: 1.3; }
 
+    .prio-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; width: 100%; }
+    .prio-item {
+      display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px;
+      border-radius: 10px; border: 1px solid var(--border-soft); background: var(--bg);
+      cursor: pointer; transition: 0.15s; text-align: left;
+    }
+    .prio-item:hover { border-color: var(--g-blue); background: #F6FAFF; transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .prio-item.p-splus { border-left: 4px solid #EA4335; background: #FFF8F7; }
+    .prio-item.p-s { border-left: 4px solid #1A73E8; background: #F6FAFF; }
+    .prio-item.p-a { border-left: 4px solid #F9AB00; background: #FFFDF5; }
+    .prio-item.p-b { border-left: 4px solid #5F6368; }
+    .prio-rank {
+      font-size: 11px; font-weight: 800; color: var(--muted); min-width: 18px; padding-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+    .prio-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .prio-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .prio-org { font-size: 12.5px; font-weight: 800; color: var(--text); }
+    .prio-mtg { font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: #E6F4EA; color: #1E8E3E; }
+    .prio-next { font-size: 11.5px; color: var(--text-2); line-height: 1.4; }
+
     .strip {
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
       padding: 10px 14px; margin-bottom: 12px; box-shadow: var(--shadow-sm);
@@ -557,15 +578,12 @@
         </div>
       </section>
 
-      <section class="strip">
-        <div class="strip-left">
-          <span class="strip-label">近期重点推进</span>
-          <div class="chips" id="milestoneChips"></div>
+      <section class="strip" style="flex-direction:column;align-items:stretch;gap:8px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span class="strip-label" style="font-size:13px;font-weight:800;color:var(--text);">🎯 近期重点推进（按重要程度排序）</span>
+          <span style="font-size:11.5px;color:var(--muted);" id="prioCount"></span>
         </div>
-        <div class="strip-right">
-          <div class="funnel-bar" id="funnelBar"></div>
-          <span class="funnel-text" id="funnelSummary"></span>
-        </div>
+        <div class="prio-list" id="milestoneChips"></div>
       </section>
 
       <section class="bento" id="bentoGrid"></section>
@@ -855,12 +873,33 @@ function renderAll() {
   document.getElementById('subMeta').textContent = `香港/海外主体 · 优先美元及一线双币 · 最后同步：${boardData.updatedDisplay || ''} · 维护：${boardData.maintainer || 'Eric'}`;
 
   renderSchedule();
-  const hot = items.filter(i => getEffectiveStage(i) === 'dd' || getEffectiveStage(i) === 'scheduled');
-  document.getElementById('milestoneChips').innerHTML = hot.map(m => {
+  const tierRank = { 'S+': 0, 'S': 1, 'A': 2, 'B': 3 };
+  const stageRank = { 'dd': 0, 'scheduled': 1 };
+  const hot = items
+    .filter(i => getEffectiveStage(i) === 'dd' || getEffectiveStage(i) === 'scheduled')
+    .sort((a, b) => {
+      const td = (tierRank[a.tier] ?? 9) - (tierRank[b.tier] ?? 9);
+      if (td !== 0) return td;
+      return (stageRank[getEffectiveStage(a)] ?? 9) - (stageRank[getEffectiveStage(b)] ?? 9);
+    });
+  const prioCountEl = document.getElementById('prioCount');
+  if (prioCountEl) prioCountEl.textContent = `共 ${hot.length} 项高优推进 · 点击查看详情`;
+  document.getElementById('milestoneChips').innerHTML = hot.map((m, idx) => {
+    const cls = m.tier === 'S+' ? 'p-splus' : m.tier === 'S' ? 'p-s' : m.tier === 'A' ? 'p-a' : 'p-b';
     const isToday = (m.meeting || '').includes('今天');
-    const isDD = m.stage === 'dd';
-    const style = isToday ? 'background:#EA4335;color:#fff;' : isDD ? 'background:#8430CE;color:#fff;' : 'background:#E6F4EA;color:#1E8E3E;';
-    return `<button class="mchip" style="${style}" onclick="openDrawer('${m.id}')"><span>${esc(m.org.split(' ')[0])}</span><span style="opacity:0.9">${esc(m.meeting)}</span></button>`;
+    const mtgStyle = isToday ? 'background:#EA4335;color:#fff;' : (getEffectiveStage(m) === 'dd' ? 'background:#F3E8FD;color:#8430CE;' : 'background:#E6F4EA;color:#1E8E3E;');
+    return `
+      <button class="prio-item ${cls}" onclick="openDrawer('${m.id}')">
+        <span class="prio-rank">${idx + 1}.</span>
+        <div class="prio-body">
+          <div class="prio-top">
+            ${tierBadge(m.tier)}
+            <span class="prio-org">${esc(m.org.split(' ')[0])}</span>
+            ${m.meeting ? `<span class="prio-mtg" style="${mtgStyle}">${esc(m.meeting)}</span>` : ''}
+          </div>
+          <div class="prio-next">${esc(m.next || m.statusDetail || '')}</div>
+        </div>
+      </button>`;
   }).join('');
 
   const total = items.length || 1;
@@ -880,15 +919,7 @@ function renderAll() {
     }
   }
 
-  document.getElementById('funnelSummary').textContent = showUnreplied
-    ? `已回复 ${repliedCount} 家 / 总池 ${items.length} 条`
-    : `仅显示已回复 ${repliedCount} 家（已隐藏未回复 ${hiddenCount} 条）`;
-  document.getElementById('funnelBar').innerHTML = visibleStages.map(st => {
-    const cnt = items.filter(i => getEffectiveStage(i) === st.id).length;
-    if (!cnt) return '';
-    const denom = showUnreplied ? total : (repliedCount || 1);
-    return `<span title="${st.title}: ${cnt}" style="width:${(cnt/denom*100).toFixed(1)}%;background:${st.color}"></span>`;
-  }).join('');
+
 
   const list = getFiltered();
   const mtgByInvestor = {};
