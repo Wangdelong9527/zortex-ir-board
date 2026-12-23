@@ -145,75 +145,59 @@
     .sched-nav { display: inline-flex; align-items: center; gap: 4px; }
     .sched-nav-btn {
       border: 1px solid var(--border); background: var(--bg); color: var(--text-2);
-      padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+      padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer;
     }
     .sched-nav-btn:hover { background: var(--surface-alt); border-color: var(--g-blue); color: var(--g-blue); }
     .sched-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 11.5px; color: var(--muted); }
     .sched-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; }
 
-    .week-cal-wrap { overflow-x: auto; border: 1px solid var(--border-soft); border-radius: 12px; background: var(--surface); }
-    .week-cal { min-width: 780px; display: flex; flex-direction: column; }
-    .wk-head {
-      display: grid; grid-template-columns: 52px repeat(7, 1fr);
-      border-bottom: 1px solid var(--border); background: #F8FAFD;
+    .week-cal-wrap { overflow-x: auto; }
+    .week-cal {
+      min-width: 820px; display: grid; grid-template-columns: repeat(7, 1fr);
+      border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface);
     }
-    .wk-corner { padding: 7px 4px; font-size: 10.5px; color: var(--muted); text-align: center; font-weight: 700; border-right: 1px solid var(--border-soft); }
-    .wk-day-hdr {
-      padding: 6px 6px; text-align: center; border-right: 1px solid var(--border-soft);
-      display: flex; flex-direction: column; align-items: center; gap: 2px;
+    .wk-col {
+      display: flex; flex-direction: column; border-right: 1px solid var(--border-soft);
+      min-height: 118px; background: var(--surface);
     }
-    .wk-day-hdr:last-child { border-right: none; }
-    .wk-day-hdr.today { background: #E8F0FE; }
-    .wk-day-name { font-size: 11px; color: var(--muted); font-weight: 700; }
-    .wk-day-hdr.today .wk-day-name { color: var(--g-blue); }
-    .wk-day-num { font-size: 13px; font-weight: 800; color: var(--text); line-height: 1.2; }
-    .wk-day-hdr.today .wk-day-num {
-      background: var(--g-blue); color: #fff; padding: 1px 8px; border-radius: 999px; font-size: 12px;
+    .wk-col:last-child { border-right: none; }
+    .wk-col.today { background: #F8FBFF; }
+    .wk-col-head {
+      padding: 7px 8px; border-bottom: 1px solid var(--border-soft); background: #F8FAFD;
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
     }
-    .wk-body {
-      display: grid; grid-template-columns: 52px repeat(7, 1fr);
-      position: relative;
+    .wk-col.today .wk-col-head { background: #E8F0FE; }
+    .wk-day-name { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+    .wk-col.today .wk-day-name { color: var(--g-blue); }
+    .wk-day-num { font-size: 12px; font-weight: 800; color: var(--text); }
+    .wk-col.today .wk-day-num {
+      background: var(--g-blue); color: #fff; padding: 1px 7px; border-radius: 999px; font-size: 11px;
     }
-    .wk-time-col { border-right: 1px solid var(--border-soft); background: #FAFBFD; }
-    .wk-time-slot {
-      height: 32px; font-size: 10px; color: var(--muted); text-align: right;
-      padding: 2px 6px 0 0; border-bottom: 1px dashed #EEF1F5; box-sizing: border-box;
-      font-variant-numeric: tabular-nums;
+    .wk-col-body {
+      padding: 7px; display: flex; flex-direction: column; gap: 7px; flex: 1;
     }
-    .wk-day-col {
-      position: relative; border-right: 1px solid var(--border-soft);
-      background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, #F1F3F4 31px, #F1F3F4 32px);
+    .wk-empty {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      font-size: 11px; color: #BDC1C6; user-select: none;
     }
-    .wk-day-col:last-child { border-right: none; }
-    .wk-day-col.today { background-color: #FAFCFF; }
-    .wk-now-line {
-      position: absolute; left: 0; right: 0; height: 2px; background: #EA4335; z-index: 4; pointer-events: none;
+    .wk-block {
+      border-radius: 10px; padding: 8px 9px; border: 1px solid #DADCE0;
+      border-left: 4px solid #9AA0A6; background: #F8F9FA;
+      display: flex; flex-direction: column; gap: 4px; transition: 0.15s;
     }
-    .wk-now-line::before {
-      content: ''; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px;
-      border-radius: 50%; background: #EA4335;
-    }
-    .wk-ev {
-      position: absolute; left: 3px; right: 3px; border-radius: 8px;
-      padding: 3px 6px; font-size: 11px; line-height: 1.25; overflow: hidden;
-      border: 1px solid #DADCE0; border-left: 3.5px solid #9AA0A6;
-      background: #F1F3F4; color: var(--text); z-index: 2; box-sizing: border-box;
-      display: flex; flex-direction: column; gap: 1px; transition: 0.15s;
-    }
-    .wk-ev.investor {
+    .wk-block.investor {
       background: #E6F4EA; border-color: #A8DAB5; border-left-color: #1E8E3E;
-      cursor: pointer; box-shadow: 0 1px 3px rgba(30,142,62,0.12);
+      cursor: pointer;
     }
-    .wk-ev.investor:hover { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(26,115,232,0.18); z-index: 5; }
-    .wk-ev.live { background: #FCE8E6; border-color: #F6AEA9; border-left-color: #EA4335; }
-    .wk-ev.done { opacity: 0.72; background: #F8F9FA; border-left-color: #9AA0A6; }
-    .wk-ev.done.investor { opacity: 0.9; background: #F6EEFF; border-color: #D7B4F8; border-left-color: #8430CE; }
-    .wk-ev-time { font-size: 10px; font-weight: 700; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .wk-ev-title { font-size: 11px; font-weight: 800; color: var(--text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .wk-ev-tag { font-size: 9.5px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .wk-ev.investor .wk-ev-tag { color: #1E8E3E; }
-    .wk-ev.done.investor .wk-ev-tag { color: #8430CE; }
-    .wk-ev.live .wk-ev-tag { color: #D93025; }
+    .wk-block.investor:hover { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(26,115,232,0.16); }
+    .wk-block.live { background: #FCE8E6; border-color: #F6AEA9; border-left-color: #EA4335; }
+    .wk-block.done { opacity: 0.78; background: #F8F9FA; border-left-color: #9AA0A6; }
+    .wk-block.done.investor { opacity: 0.94; background: #F6EEFF; border-color: #D7B4F8; border-left-color: #8430CE; }
+    .wk-b-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex-wrap: wrap; }
+    .wk-b-time { font-size: 11px; font-weight: 800; color: var(--text-2); font-variant-numeric: tabular-nums; }
+    .wk-b-pill { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
+    .wk-b-title { font-size: 12.5px; font-weight: 800; color: var(--text); line-height: 1.35; }
+    .wk-b-loc { font-size: 11px; color: var(--muted); line-height: 1.3; }
 
     .strip {
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
@@ -758,7 +742,7 @@ function shiftWeek(delta) {
 
 function getWeekStart(baseDate, offsetWeeks) {
   const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
-  const day = d.getDay(); // 0=Sun..6=Sat
+  const day = d.getDay();
   const diffToMon = (day === 0 ? -6 : 1 - day) + offsetWeeks * 7;
   d.setDate(d.getDate() + diffToMon);
   d.setHours(0, 0, 0, 0);
@@ -791,73 +775,55 @@ function renderSchedule() {
   const invCount = weekEvents.filter(e => e.isInvestor).length;
   const upcomingInv = weekEvents.filter(e => e.isInvestor && Date.parse(e.end) >= nowTs).length;
   const fmtMD = d => `${d.getMonth()+1}/${d.getDate()}`;
-  if (stats) {
-    stats.textContent = `${fmtMD(days[0])}–${fmtMD(days[6])} · 共 ${weekEvents.length} 项 · 投资人线 ${invCount} 场（待开 ${upcomingInv}）`;
-  }
-
-  const START_HOUR = 8;
-  const END_HOUR = 19; // 08:00 - 19:00 (11 hours)
-  const ROW_H = 32;    // px per hour
-  const TOTAL_H = (END_HOUR - START_HOUR) * ROW_H;
   const pad = n => String(n).padStart(2, '0');
   const isSameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
-  const headHtml = `
-    <div class="wk-head">
-      <div class="wk-corner">时间</div>
-      ${days.map((d, i) => `
-        <div class="wk-day-hdr ${isSameDay(d, now) ? 'today' : ''}">
-          <span class="wk-day-name">${dayNames[i]}</span>
-          <span class="wk-day-num">${fmtMD(d)}</span>
-        </div>
-      `).join('')}
-    </div>`;
-
-  let timeSlots = '';
-  for (let h = START_HOUR; h < END_HOUR; h++) {
-    timeSlots += `<div class="wk-time-slot">${pad(h)}:00</div>`;
+  if (stats) {
+    stats.textContent = `${fmtMD(days[0])}–${fmtMD(days[6])} · 投资人线 ${invCount} 场（待开 ${upcomingInv}）`;
   }
 
-  const colsHtml = days.map(d => {
+  root.innerHTML = days.map((d, i) => {
     const isToday = isSameDay(d, now);
     const dayEvs = weekEvents.filter(ev => isSameDay(new Date(ev.start), d));
-    let nowLine = '';
-    if (isToday) {
-      const curH = now.getHours() + now.getMinutes() / 60;
-      if (curH >= START_HOUR && curH <= END_HOUR) {
-        const topPx = (curH - START_HOUR) * ROW_H;
-        nowLine = `<div class="wk-now-line" style="top:${topPx.toFixed(1)}px" title="当前时间 ${pad(now.getHours())}:${pad(now.getMinutes())}"></div>`;
-      }
-    }
-    const evHtml = dayEvs.map(ev => {
+    const bodyHtml = dayEvs.length ? dayEvs.map(ev => {
       const s = new Date(ev.start);
       const e = new Date(ev.end);
-      const sH = Math.max(START_HOUR, s.getHours() + s.getMinutes() / 60);
-      const eH = Math.min(END_HOUR, Math.max(sH + 0.75, e.getHours() + e.getMinutes() / 60));
-      const topPx = (sH - START_HOUR) * ROW_H + 1;
-      const heightPx = Math.max(36, (eH - sH) * ROW_H - 2);
       const sTs = s.getTime();
       const eTs = e.getTime();
       const isDone = eTs < nowTs;
       const isLive = sTs <= nowTs && nowTs <= eTs;
-      const cls = ['wk-ev', ev.isInvestor ? 'investor' : 'normal', isLive ? 'live' : isDone ? 'done' : 'upcoming'].join(' ');
+      const cls = ['wk-block', ev.isInvestor ? 'investor' : 'normal', isLive ? 'live' : isDone ? 'done' : 'upcoming'].join(' ');
       const timeStr = `${pad(s.getHours())}:${pad(s.getMinutes())}–${pad(e.getHours())}:${pad(e.getMinutes())}`;
-      const tagStr = isLive
-        ? '● 进行中'
+      const pill = isLive
+        ? `<span class="wk-b-pill" style="background:#EA4335;color:#fff;">● 进行中</span>`
         : isDone
-          ? (ev.isInvestor ? '✓ 已结束 · 进下阶段' : '✓ 已结束')
-          : (ev.isInvestor ? '★ 投资人线' : (ev.tag || '日程'));
+          ? (ev.isInvestor
+              ? `<span class="wk-b-pill" style="background:#E9D5FF;color:#6B21A8;">✓ 已结束→下阶段</span>`
+              : `<span class="wk-b-pill" style="background:#E8EAED;color:#5F6368;">✓ 已结束</span>`)
+          : (ev.isInvestor
+              ? `<span class="wk-b-pill" style="background:#1E8E3E;color:#fff;">投资人线</span>`
+              : `<span class="wk-b-pill" style="background:#E8EAED;color:#5F6368;">${esc(ev.tag || '日程')}</span>`);
       const clickAttr = ev.investorId ? `onclick="openDrawer('${esc(ev.investorId)}')"` : '';
       return `
-        <div class="${cls}" style="top:${topPx.toFixed(1)}px;height:${heightPx.toFixed(1)}px;" ${clickAttr} title="${esc(ev.title)} (${timeStr} · ${esc(ev.location || '')})">
-          <div class="wk-ev-time">${timeStr} · <span class="wk-ev-tag">${tagStr}</span></div>
-          <div class="wk-ev-title">${esc(ev.title)}</div>
+        <div class="${cls}" ${clickAttr}>
+          <div class="wk-b-top">
+            <span class="wk-b-time">${timeStr}</span>
+            ${pill}
+          </div>
+          <div class="wk-b-title">${esc(ev.title)}</div>
+          ${ev.location ? `<div class="wk-b-loc">📍 ${esc(ev.location)}</div>` : ''}
         </div>`;
-    }).join('');
-    return `<div class="wk-day-col ${isToday ? 'today' : ''}" style="height:${TOTAL_H}px;">${nowLine}${evHtml}</div>`;
-  }).join('');
+    }).join('') : `<div class="wk-empty">—</div>`;
 
-  root.innerHTML = `${headHtml}<div class="wk-body"><div class="wk-time-col">${timeSlots}</div>${colsHtml}</div>`;
+    return `
+      <div class="wk-col ${isToday ? 'today' : ''}">
+        <div class="wk-col-head">
+          <span class="wk-day-name">${dayNames[i]}${isToday ? ' · 今天' : ''}</span>
+          <span class="wk-day-num">${fmtMD(d)}</span>
+        </div>
+        <div class="wk-col-body">${bodyHtml}</div>
+      </div>`;
+  }).join('');
 }
 
 function getFiltered() {
