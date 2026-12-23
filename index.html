@@ -132,7 +132,7 @@
     }
     .ctx-card h3 { font-size: 12.5px; font-weight: 700; margin-bottom: 4px; }
 
-    /* Top Weekly Calendar Grid & Investor Timeline */
+    /* Top Weekly Calendar Grid (30-min time slots) */
     .schedule-panel {
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
       padding: 12px 16px; margin-bottom: 12px; box-shadow: var(--shadow-sm);
@@ -151,53 +151,91 @@
     .sched-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 11.5px; color: var(--muted); }
     .sched-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; }
 
-    .week-cal-wrap { overflow-x: auto; }
+    .week-cal-wrap {
+      overflow: auto; max-height: 520px;
+      border: 1px solid var(--border); border-radius: 12px; background: var(--surface);
+    }
     .week-cal {
-      min-width: 820px; display: grid; grid-template-columns: repeat(7, 1fr);
-      border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface);
+      min-width: 860px; display: block;
     }
-    .wk-col {
-      display: flex; flex-direction: column; border-right: 1px solid var(--border-soft);
-      min-height: 118px; background: var(--surface);
+    .wk-grid-head {
+      display: grid; grid-template-columns: 54px repeat(7, 1fr);
+      position: sticky; top: 0; z-index: 20;
+      background: #F8FAFD; border-bottom: 1px solid var(--border);
     }
-    .wk-col:last-child { border-right: none; }
-    .wk-col.today { background: #F8FBFF; }
+    .wk-corner {
+      padding: 7px 4px; font-size: 10.5px; font-weight: 700; color: var(--muted);
+      text-align: center; border-right: 1px solid var(--border-soft);
+      display: flex; align-items: center; justify-content: center;
+    }
     .wk-col-head {
-      padding: 7px 8px; border-bottom: 1px solid var(--border-soft); background: #F8FAFD;
+      padding: 7px 8px; border-right: 1px solid var(--border-soft);
       display: flex; align-items: center; justify-content: space-between; gap: 4px;
     }
-    .wk-col.today .wk-col-head { background: #E8F0FE; }
+    .wk-col-head:last-child { border-right: none; }
+    .wk-col-head.today { background: #E8F0FE; }
     .wk-day-name { font-size: 11.5px; font-weight: 700; color: var(--muted); }
-    .wk-col.today .wk-day-name { color: var(--g-blue); }
+    .wk-col-head.today .wk-day-name { color: var(--g-blue); }
     .wk-day-num { font-size: 12px; font-weight: 800; color: var(--text); }
-    .wk-col.today .wk-day-num {
+    .wk-col-head.today .wk-day-num {
       background: var(--g-blue); color: #fff; padding: 1px 7px; border-radius: 999px; font-size: 11px;
     }
-    .wk-col-body {
-      padding: 7px; display: flex; flex-direction: column; gap: 7px; flex: 1;
+
+    .wk-grid-body {
+      display: grid; grid-template-columns: 54px repeat(7, 1fr);
+      position: relative;
     }
-    .wk-empty {
-      flex: 1; display: flex; align-items: center; justify-content: center;
-      font-size: 11px; color: #BDC1C6; user-select: none;
+    .wk-time-axis {
+      border-right: 1px solid var(--border-soft); background: #FAFBFD;
     }
-    .wk-block {
-      border-radius: 10px; padding: 8px 9px; border: 1px solid #DADCE0;
-      border-left: 4px solid #9AA0A6; background: #F8F9FA;
-      display: flex; flex-direction: column; gap: 4px; transition: 0.15s;
+    .wk-time-slot {
+      height: 24px; box-sizing: border-box; padding: 2px 6px 0 0;
+      text-align: right; font-size: 10.5px; font-variant-numeric: tabular-nums;
+      color: var(--muted); line-height: 1;
     }
-    .wk-block.investor {
-      background: #E6F4EA; border-color: #A8DAB5; border-left-color: #1E8E3E;
-      cursor: pointer;
+    .wk-time-slot.hour { font-weight: 700; color: var(--text-2); border-top: 1px solid #E8EAED; }
+    .wk-time-slot.half { font-size: 9.5px; color: #BDC1C6; border-top: 1px dashed #F1F3F4; }
+    .wk-time-slot:first-child { border-top: none; }
+
+    .wk-day-col {
+      position: relative; border-right: 1px solid var(--border-soft); background: var(--surface);
     }
-    .wk-block.investor:hover { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(26,115,232,0.16); }
-    .wk-block.live { background: #FCE8E6; border-color: #F6AEA9; border-left-color: #EA4335; }
-    .wk-block.done { opacity: 0.78; background: #F8F9FA; border-left-color: #9AA0A6; }
-    .wk-block.done.investor { opacity: 0.94; background: #F6EEFF; border-color: #D7B4F8; border-left-color: #8430CE; }
-    .wk-b-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; flex-wrap: wrap; }
-    .wk-b-time { font-size: 11px; font-weight: 800; color: var(--text-2); font-variant-numeric: tabular-nums; }
-    .wk-b-pill { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
-    .wk-b-title { font-size: 12.5px; font-weight: 800; color: var(--text); line-height: 1.35; }
-    .wk-b-loc { font-size: 11px; color: var(--muted); line-height: 1.3; }
+    .wk-day-col:last-child { border-right: none; }
+    .wk-day-col.today { background: #FAFDFEFF; }
+    .wk-slot-cell {
+      height: 24px; box-sizing: border-box;
+    }
+    .wk-slot-cell.hour { border-top: 1px solid #E8EAED; }
+    .wk-slot-cell.half { border-top: 1px dashed #F1F3F4; }
+    .wk-slot-cell:first-child { border-top: none; }
+
+    .wk-now-line {
+      position: absolute; left: 0; right: 0; height: 2px; background: #EA4335; z-index: 15; pointer-events: none;
+    }
+    .wk-now-line::before {
+      content: ''; position: absolute; left: -4px; top: -3px;
+      width: 8px; height: 8px; border-radius: 50%; background: #EA4335;
+    }
+
+    .wk-ev {
+      position: absolute; left: 3px; right: 3px; z-index: 10;
+      border-radius: 7px; padding: 3px 6px; box-sizing: border-box;
+      border: 1px solid #DADCE0; border-left: 3.5px solid #9AA0A6; background: #F1F3F4;
+      overflow: hidden; display: flex; flex-direction: column; gap: 1px;
+      transition: 0.12s; box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    .wk-ev.investor {
+      background: #E6F4EA; border-color: #A8DAB5; border-left-color: #1E8E3E; cursor: pointer;
+    }
+    .wk-ev.investor:hover {
+      z-index: 18; box-shadow: 0 4px 12px rgba(26,115,232,0.22); transform: scale(1.01);
+    }
+    .wk-ev.live { background: #FCE8E6; border-color: #F6AEA9; border-left-color: #EA4335; }
+    .wk-ev.done { opacity: 0.78; background: #F8F9FA; border-left-color: #9AA0A6; }
+    .wk-ev.done.investor { opacity: 0.94; background: #F3E8FD; border-color: #D7B4F8; border-left-color: #8430CE; }
+    .wk-ev-time { font-size: 10px; font-weight: 800; color: var(--text-2); line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .wk-ev-title { font-size: 11.5px; font-weight: 800; color: var(--text); line-height: 1.25; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .wk-ev-loc { font-size: 10px; color: var(--muted); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .prio-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; width: 100%; }
     .prio-item {
@@ -772,6 +810,12 @@ function renderSchedule() {
   const stats = document.getElementById('schedStats');
   if (!root || !boardData) return;
 
+  const START_HOUR = 9;
+  const END_HOUR = 21;
+  const SLOT_MIN = 30;
+  const SLOT_PX = 24;
+  const TOTAL_SLOTS = ((END_HOUR - START_HOUR) * 60) / SLOT_MIN;
+
   const now = new Date();
   const nowTs = now.getTime();
   const mon = getWeekStart(now, weekOffset);
@@ -800,48 +844,92 @@ function renderSchedule() {
     stats.textContent = `${fmtMD(days[0])}–${fmtMD(days[6])} · 投资人线 ${invCount} 场（待开 ${upcomingInv}）`;
   }
 
-  root.innerHTML = days.map((d, i) => {
+  // Sticky header row
+  const headHtml = `
+    <div class="wk-grid-head">
+      <div class="wk-corner">30m</div>
+      ${days.map((d, i) => {
+        const isToday = isSameDay(d, now);
+        return `
+          <div class="wk-col-head ${isToday ? 'today' : ''}">
+            <span class="wk-day-name">${dayNames[i]}${isToday ? ' · 今天' : ''}</span>
+            <span class="wk-day-num">${fmtMD(d)}</span>
+          </div>`;
+      }).join('')}
+    </div>`;
+
+  // Left time axis (every 30 min)
+  let axisHtml = '<div class="wk-time-axis">';
+  for (let s = 0; s < TOTAL_SLOTS; s++) {
+    const totalMin = START_HOUR * 60 + s * SLOT_MIN;
+    const hh = Math.floor(totalMin / 60);
+    const mm = totalMin % 60;
+    const isHour = mm === 0;
+    axisHtml += `<div class="wk-time-slot ${isHour ? 'hour' : 'half'}">${pad(hh)}:${pad(mm)}</div>`;
+  }
+  axisHtml += '</div>';
+
+  // Background slot cells template
+  let slotCellsHtml = '';
+  for (let s = 0; s < TOTAL_SLOTS; s++) {
+    const isHour = (s * SLOT_MIN) % 60 === 0;
+    slotCellsHtml += `<div class="wk-slot-cell ${isHour ? 'hour' : 'half'}"></div>`;
+  }
+
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const nowTopPx = ((nowMin - START_HOUR * 60) / SLOT_MIN) * SLOT_PX;
+  const showNowLine = nowMin >= START_HOUR * 60 && nowMin <= END_HOUR * 60;
+
+  // 7 day columns
+  const colsHtml = days.map(d => {
     const isToday = isSameDay(d, now);
     const dayEvs = weekEvents.filter(ev => isSameDay(new Date(ev.start), d));
-    const bodyHtml = dayEvs.length ? dayEvs.map(ev => {
+
+    // Simple overlap layout
+    const laidOut = dayEvs.map(ev => {
       const s = new Date(ev.start);
       const e = new Date(ev.end);
+      const sMin = s.getHours() * 60 + s.getMinutes();
+      const eMin = Math.max(sMin + 30, e.getHours() * 60 + e.getMinutes());
+      return { ev, s, e, sMin, eMin, col: 0, cols: 1 };
+    });
+    for (let i = 0; i < laidOut.length; i++) {
+      const overlapping = laidOut.filter(o => o.sMin < laidOut[i].eMin && o.eMin > laidOut[i].sMin);
+      if (overlapping.length > 1) {
+        overlapping.forEach((o, idx) => { o.col = idx; o.cols = overlapping.length; });
+      }
+    }
+
+    const evHtml = laidOut.map(item => {
+      const { ev, s, e, sMin, eMin, col, cols } = item;
+      const clampedStart = Math.max(START_HOUR * 60, sMin);
+      const clampedEnd = Math.min(END_HOUR * 60, eMin);
+      if (clampedEnd <= clampedStart) return '';
+      const topPx = ((clampedStart - START_HOUR * 60) / SLOT_MIN) * SLOT_PX + 1;
+      const heightPx = Math.max(SLOT_PX - 2, ((clampedEnd - clampedStart) / SLOT_MIN) * SLOT_PX - 2);
       const sTs = s.getTime();
       const eTs = e.getTime();
       const isDone = eTs < nowTs;
       const isLive = sTs <= nowTs && nowTs <= eTs;
-      const cls = ['wk-block', ev.isInvestor ? 'investor' : 'normal', isLive ? 'live' : isDone ? 'done' : 'upcoming'].join(' ');
+      const cls = ['wk-ev', ev.isInvestor ? 'investor' : 'normal', isLive ? 'live' : isDone ? 'done' : 'upcoming'].join(' ');
       const timeStr = `${pad(s.getHours())}:${pad(s.getMinutes())}–${pad(e.getHours())}:${pad(e.getMinutes())}`;
-      const pill = isLive
-        ? `<span class="wk-b-pill" style="background:#EA4335;color:#fff;">● 进行中</span>`
-        : isDone
-          ? (ev.isInvestor
-              ? `<span class="wk-b-pill" style="background:#E9D5FF;color:#6B21A8;">✓ 已结束→下阶段</span>`
-              : `<span class="wk-b-pill" style="background:#E8EAED;color:#5F6368;">✓ 已结束</span>`)
-          : (ev.isInvestor
-              ? `<span class="wk-b-pill" style="background:#1E8E3E;color:#fff;">投资人线</span>`
-              : `<span class="wk-b-pill" style="background:#E8EAED;color:#5F6368;">${esc(ev.tag || '日程')}</span>`);
+      const widthPct = 100 / cols;
+      const leftStyle = cols > 1 ? `left:calc(${(col * widthPct).toFixed(1)}% + 2px);right:auto;width:calc(${widthPct.toFixed(1)}% - 4px);` : '';
       const clickAttr = ev.investorId ? `onclick="openDrawer('${esc(ev.investorId)}')"` : '';
+      const showLoc = heightPx >= 46 && ev.location;
       return `
-        <div class="${cls}" ${clickAttr}>
-          <div class="wk-b-top">
-            <span class="wk-b-time">${timeStr}</span>
-            ${pill}
-          </div>
-          <div class="wk-b-title">${esc(ev.title)}</div>
-          ${ev.location ? `<div class="wk-b-loc">📍 ${esc(ev.location)}</div>` : ''}
+        <div class="${cls}" style="top:${topPx}px;height:${heightPx}px;${leftStyle}" title="${timeStr} ${esc(ev.title)}${ev.location ? ' · ' + esc(ev.location) : ''}" ${clickAttr}>
+          <div class="wk-ev-time">${timeStr}${isLive ? ' · 进行中' : ''}</div>
+          <div class="wk-ev-title">${esc(ev.title)}</div>
+          ${showLoc ? `<div class="wk-ev-loc">📍 ${esc(ev.location)}</div>` : ''}
         </div>`;
-    }).join('') : `<div class="wk-empty">—</div>`;
+    }).join('');
 
-    return `
-      <div class="wk-col ${isToday ? 'today' : ''}">
-        <div class="wk-col-head">
-          <span class="wk-day-name">${dayNames[i]}${isToday ? ' · 今天' : ''}</span>
-          <span class="wk-day-num">${fmtMD(d)}</span>
-        </div>
-        <div class="wk-col-body">${bodyHtml}</div>
-      </div>`;
+    const nowLineHtml = (isToday && showNowLine) ? `<div class="wk-now-line" style="top:${nowTopPx}px;"></div>` : '';
+    return `<div class="wk-day-col ${isToday ? 'today' : ''}">${slotCellsHtml}${nowLineHtml}${evHtml}</div>`;
   }).join('');
+
+  root.innerHTML = `${headHtml}<div class="wk-grid-body">${axisHtml}${colsHtml}</div>`;
 }
 
 function getFiltered() {
