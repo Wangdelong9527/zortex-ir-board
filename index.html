@@ -188,7 +188,7 @@
       border-right: 1px solid var(--border-soft); background: #FAFBFD;
     }
     .wk-time-slot {
-      height: 24px; box-sizing: border-box; padding: 2px 5px 0 0;
+      height: 20px; box-sizing: border-box; padding: 2px 5px 0 0;
       text-align: right; font-size: 10px; font-variant-numeric: tabular-nums;
       color: var(--muted); line-height: 1;
     }
@@ -202,7 +202,7 @@
     .wk-day-col:last-child { border-right: none; }
     .wk-day-col.today { background: #FAFDFEFF; }
     .wk-slot-cell {
-      height: 24px; box-sizing: border-box;
+      height: 20px; box-sizing: border-box;
     }
     .wk-slot-cell.hour { border-top: 1px solid #E8EAED; }
     .wk-slot-cell.half { border-top: 1px dashed #F1F3F4; }
@@ -813,9 +813,9 @@ function renderSchedule() {
   if (!root || !boardData) return;
 
   const START_HOUR = 9;
-  const END_HOUR = 20;
+  const END_HOUR = 24;
   const SLOT_MIN = 30;
-  const SLOT_PX = 24;
+  const SLOT_PX = 20;
   const TOTAL_SLOTS = ((END_HOUR - START_HOUR) * 60) / SLOT_MIN;
 
   const now = new Date();
