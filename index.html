@@ -132,6 +132,48 @@
     }
     .ctx-card h3 { font-size: 12.5px; font-weight: 700; margin-bottom: 4px; }
 
+    /* Top Schedule & Investor Timeline */
+    .schedule-panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px 16px; margin-bottom: 12px; box-shadow: var(--shadow-sm);
+    }
+    .sched-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .sched-title { font-size: 13.5px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 8px; }
+    .sched-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
+    .sched-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 3px; }
+    .sched-track {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 9px;
+    }
+    .sched-card {
+      border: 1px solid var(--border-soft); border-radius: 12px; padding: 9px 11px;
+      background: var(--bg); display: flex; flex-direction: column; gap: 4px;
+      transition: 0.15s; position: relative;
+    }
+    .sched-card.investor {
+      background: #F6FAFF; border-color: #C2DAFF; border-left: 4px solid var(--g-blue); cursor: pointer;
+    }
+    .sched-card.investor:hover { box-shadow: var(--shadow-sm); transform: translateY(-1px); border-color: var(--g-blue); }
+    .sched-card.live {
+      background: #FCE8E6; border-color: #F6AEA9; border-left: 4px solid var(--g-red);
+    }
+    .sched-card.upcoming.investor {
+      background: #E6F4EA; border-color: #A8DAB5; border-left: 4px solid var(--g-green);
+    }
+    .sched-card.done {
+      opacity: 0.72; background: #F8F9FA; border-left: 4px solid #9AA0A6;
+    }
+    .sched-card.done.investor {
+      border-left: 4px solid var(--g-purple); background: #FAF6FF; opacity: 0.88;
+    }
+    .sched-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; font-weight: 700; }
+    .sched-time { color: var(--text-2); font-variant-numeric: tabular-nums; }
+    .sched-name { font-size: 12.5px; font-weight: 700; color: var(--text); line-height: 1.35; }
+    .sched-meta { font-size: 11px; color: var(--muted); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .sched-badge { font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
+
     .strip {
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
       padding: 10px 14px; margin-bottom: 12px; box-shadow: var(--shadow-sm);
@@ -467,6 +509,22 @@
         </div>
       </section>
 
+      <section class="schedule-panel" id="schedulePanel">
+        <div class="sched-head">
+          <div class="sched-title">
+            <span>🗓 我的本周日程 &amp; 投资人时间线</span>
+            <span class="chip" style="background:#E8F0FE;color:#1A73E8;" id="schedStats">加载中...</span>
+          </div>
+          <div class="sched-legend">
+            <span><i class="sched-dot" style="background:#EA4335"></i>进行中</span>
+            <span><i class="sched-dot" style="background:#1E8E3E"></i>待开 · 投资人线</span>
+            <span><i class="sched-dot" style="background:#8430CE"></i>已结束 · 自动进下一阶段</span>
+            <span><i class="sched-dot" style="background:#9AA0A6"></i>非投资人日程</span>
+          </div>
+        </div>
+        <div class="sched-track" id="scheduleTrack"></div>
+      </section>
+
       <section class="strip">
         <div class="strip-left">
           <span class="strip-label">近期重点推进</span>
@@ -629,6 +687,76 @@ function startPolling() {
   }, 30000);
 }
 
+function getEffectiveStage(it) {
+  // 已结束的「已约会 · 排期中」自动流转进入下一阶段（重点推进 · 冲合伙人）
+  if (it.stage === 'scheduled' && it.scheduledEnd) {
+    const endTs = Date.parse(it.scheduledEnd);
+    if (!isNaN(endTs) && endTs < Date.now()) {
+      return 'dd';
+    }
+  }
+  return it.stage;
+}
+
+function isAutoAdvanced(it) {
+  return it.stage === 'scheduled' && getEffectiveStage(it) !== it.stage;
+}
+
+function formatSchedRange(startIso, endIso) {
+  const s = new Date(startIso);
+  const e = new Date(endIso);
+  const days = ['周日','周一','周二','周三','周四','周五','周六'];
+  const pad = n => String(n).padStart(2, '0');
+  const dStr = `${s.getMonth()+1}/${s.getDate()} ${days[s.getDay()]}`;
+  const tStr = `${pad(s.getHours())}:${pad(s.getMinutes())}–${pad(e.getHours())}:${pad(e.getMinutes())}`;
+  return `${dStr} ${tStr}`;
+}
+
+function renderSchedule() {
+  const track = document.getElementById('scheduleTrack');
+  const stats = document.getElementById('schedStats');
+  if (!track || !boardData) return;
+  const events = (boardData.calendarEvents || []).slice().sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+  const now = Date.now();
+  const invCount = events.filter(e => e.isInvestor).length;
+  const upcomingInv = events.filter(e => e.isInvestor && Date.parse(e.end) >= now).length;
+  if (stats) stats.textContent = `本周 ${events.length} 项日程 · 投资人线 ${invCount} 场（待开 ${upcomingInv} 场）`;
+
+  if (!events.length) {
+    track.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:6px 2px;">暂无同步日程</div>`;
+    return;
+  }
+  track.innerHTML = events.map(ev => {
+    const sTs = Date.parse(ev.start);
+    const eTs = Date.parse(ev.end);
+    const isDone = eTs < now;
+    const isLive = sTs <= now && now <= eTs;
+    const cls = ['sched-card', ev.isInvestor ? 'investor' : 'normal', isLive ? 'live' : isDone ? 'done' : 'upcoming'].join(' ');
+    const statusBadge = isLive
+      ? `<span class="sched-badge" style="background:#EA4335;color:#fff;">● 进行中</span>`
+      : isDone
+        ? (ev.isInvestor
+            ? `<span class="sched-badge" style="background:#F3E8FD;color:#8430CE;">✓ 已结束 · 进下阶段</span>`
+            : `<span class="sched-badge" style="background:#E8EAED;color:#5F6368;">✓ 已结束</span>`)
+        : (ev.isInvestor
+            ? `<span class="sched-badge" style="background:#1E8E3E;color:#fff;">投资人线</span>`
+            : `<span class="sched-badge" style="background:#E8EAED;color:#5F6368;">${esc(ev.tag || '日程')}</span>`);
+    const clickAttr = ev.investorId ? `onclick="openDrawer('${esc(ev.investorId)}')"` : '';
+    return `
+      <div class="${cls}" ${clickAttr}>
+        <div class="sched-top">
+          <span class="sched-time">${esc(formatSchedRange(ev.start, ev.end))}</span>
+          ${statusBadge}
+        </div>
+        <div class="sched-name">${esc(ev.title)}</div>
+        <div class="sched-meta">
+          <span>📍 ${esc(ev.location || '待定')}</span>
+          ${ev.isInvestor ? `<span style="color:#1A73E8;font-weight:600;">点击看档案 →</span>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+}
+
 function getFiltered() {
   const items = boardData?.items || [];
   const q = document.getElementById('searchInput').value.trim().toLowerCase();
@@ -657,7 +785,8 @@ function renderAll() {
   document.getElementById('roundBadge').textContent = boardData.round || 'Seed Round · $1.5M';
   document.getElementById('subMeta').textContent = `香港/海外主体 · 优先美元及一线双币 · 最后同步：${boardData.updatedDisplay || ''} · 维护：${boardData.maintainer || 'Eric'}`;
 
-  const hot = items.filter(i => i.stage === 'dd' || i.stage === 'scheduled');
+  renderSchedule();
+  const hot = items.filter(i => getEffectiveStage(i) === 'dd' || getEffectiveStage(i) === 'scheduled');
   document.getElementById('milestoneChips').innerHTML = hot.map(m => {
     const isToday = (m.meeting || '').includes('今天');
     const isDD = m.stage === 'dd';
@@ -666,7 +795,7 @@ function renderAll() {
   }).join('');
 
   const total = items.length || 1;
-  const repliedCount = items.filter(i => REPLIED_STAGES.has(i.stage)).length;
+  const repliedCount = items.filter(i => REPLIED_STAGES.has(getEffectiveStage(i))).length;
   const hiddenCount = items.length - repliedCount;
   const q = document.getElementById('searchInput').value.trim();
   const visibleStages = (showUnreplied || q) ? STAGES : STAGES.filter(st => REPLIED_STAGES.has(st.id));
@@ -686,7 +815,7 @@ function renderAll() {
     ? `已回复 ${repliedCount} 家 / 总池 ${items.length} 条`
     : `仅显示已回复 ${repliedCount} 家（已隐藏未回复 ${hiddenCount} 条）`;
   document.getElementById('funnelBar').innerHTML = visibleStages.map(st => {
-    const cnt = items.filter(i => i.stage === st.id).length;
+    const cnt = items.filter(i => getEffectiveStage(i) === st.id).length;
     if (!cnt) return '';
     const denom = showUnreplied ? total : (repliedCount || 1);
     return `<span title="${st.title}: ${cnt}" style="width:${(cnt/denom*100).toFixed(1)}%;background:${st.color}"></span>`;
@@ -702,7 +831,7 @@ function renderAll() {
   if (rBadge) rBadge.textContent = mtgCount ? `(${mtgCount})` : '';
 
   document.getElementById('bentoGrid').innerHTML = visibleStages.map(st => {
-    const group = list.filter(i => i.stage === st.id);
+    const group = list.filter(i => getEffectiveStage(i) === st.id);
     return `
       <div class="stage-card">
         <div class="stage-rail" style="background:${st.color}"></div>
@@ -724,7 +853,7 @@ function renderAll() {
                 </div>
                 <div class="inv-person-row">
                   <span class="person-name">👤 ${esc(it.person)}</span>
-                  ${it.meeting ? `<span class="chip" style="background:${st.soft};color:${st.color}">${esc(it.meeting)}</span>` : ''}
+                  ${it.meeting ? `<span class="chip" style="background:${st.soft};color:${st.color}">${esc(it.meeting)}</span>` : ''}${isAutoAdvanced(it) ? `<span class="chip" style="background:#F3E8FD;color:#8430CE">✓ 已结束自动流转</span>` : ''}
                 </div>
                 <div class="inv-meta">下一步：${esc(it.next)}</div>
                 <div class="inv-sub">背景：${esc(it.firmIntro)}</div>
@@ -736,7 +865,7 @@ function renderAll() {
   }).join('');
 
   document.getElementById('dossierView').innerHTML = visibleStages.map(st => {
-    const group = list.filter(i => i.stage === st.id);
+    const group = list.filter(i => getEffectiveStage(i) === st.id);
     if (!group.length) return '';
     return `
       <div>
@@ -749,7 +878,7 @@ function renderAll() {
               <div class="d-card" onclick="openDrawer('${it.id}')">
                 <div class="d-head">
                   <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${tierBadge(it.tier)}<strong style="font-size:14px;">${esc(it.org)}</strong><span style="font-size:12.5px;color:var(--muted);">${esc(it.person)}</span></div>
-                  <div style="display:flex;gap:5px;flex-shrink:0;flex-wrap:wrap;">${linkedM ? `<span class="chip" style="background:#F3E8FD;color:#8430CE">${linkedM.hasTranscript ? '🎙 含逐字稿' : '📝 会谈记录'}</span>` : ''}<span class="chip" style="background:${tm.bg};color:${tm.color}">${tm.label}</span>${it.meeting ? `<span class="chip" style="background:${st.soft};color:${st.color}">${esc(it.meeting)}</span>` : ''}</div>
+                  <div style="display:flex;gap:5px;flex-shrink:0;flex-wrap:wrap;">${linkedM ? `<span class="chip" style="background:#F3E8FD;color:#8430CE">${linkedM.hasTranscript ? '🎙 含逐字稿' : '📝 会谈记录'}</span>` : ''}<span class="chip" style="background:${tm.bg};color:${tm.color}">${tm.label}</span>${it.meeting ? `<span class="chip" style="background:${st.soft};color:${st.color}">${esc(it.meeting)}</span>` : ''}${isAutoAdvanced(it) ? `<span class="chip" style="background:#F3E8FD;color:#8430CE">✓ 已结束自动流转</span>` : ''}</div>
                 </div>
                 <div class="d-grid">
                   <div class="d-box"><div class="d-box-label">🏢 机构介绍</div><div class="d-box-val">${esc(it.firmIntro)}</div></div>
