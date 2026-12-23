@@ -247,9 +247,10 @@
     }
     .prio-item:hover { border-color: var(--g-blue); background: #F6FAFF; transform: translateY(-1px); box-shadow: var(--shadow-sm); }
     .prio-item.p-splus { border-left: 4px solid #EA4335; background: #FFF8F7; }
-    .prio-item.p-s { border-left: 4px solid #1A73E8; background: #F6FAFF; }
+    .prio-item.p-s { border-left: 4px solid #FA7B17; background: #FFF8F2; }
     .prio-item.p-a { border-left: 4px solid #F9AB00; background: #FFFDF5; }
-    .prio-item.p-b { border-left: 4px solid #5F6368; }
+    .prio-item.p-b { border-left: 4px solid #1E8E3E; background: #F4FBF6; }
+    .prio-item.p-c { border-left: 4px solid #9AA0A6; background: #F8F9FA; }
     .prio-rank {
       font-size: 11px; font-weight: 800; color: var(--muted); min-width: 18px; padding-top: 2px;
       font-variant-numeric: tabular-nums;
@@ -947,9 +948,10 @@ function getFiltered() {
 
 function tierBadge(t) {
   if (t === 'S+') return `<span class="tier" style="background:#EA4335;color:#fff;">S+</span>`;
-  if (t === 'S')  return `<span class="tier" style="background:#1A73E8;color:#fff;">S</span>`;
-  if (t === 'A')  return `<span class="tier" style="background:#FEF7E0;color:#B06000;">A</span>`;
-  return `<span class="tier" style="background:#F1F3F4;color:#5F6368;">B</span>`;
+  if (t === 'S')  return `<span class="tier" style="background:#FA7B17;color:#fff;">S</span>`;
+  if (t === 'A')  return `<span class="tier" style="background:#F9AB00;color:#fff;">A</span>`;
+  if (t === 'B')  return `<span class="tier" style="background:#1E8E3E;color:#fff;">B</span>`;
+  return `<span class="tier" style="background:#9AA0A6;color:#fff;">${esc(t || 'C')}</span>`;
 }
 
 function renderAll() {
@@ -959,7 +961,7 @@ function renderAll() {
   document.getElementById('subMeta').textContent = `香港/海外主体 · 优先美元及一线双币 · 最后同步：${boardData.updatedDisplay || ''} · 维护：${boardData.maintainer || 'Eric'}`;
 
   renderSchedule();
-  const tierRank = { 'S+': 0, 'S': 1, 'A': 2, 'B': 3 };
+  const tierRank = { 'S+': 0, 'S': 1, 'A': 2, 'B': 3, 'C': 4 };
   const stageRank = { 'dd': 0, 'scheduled': 1 };
   const hot = items
     .filter(i => getEffectiveStage(i) === 'dd' || getEffectiveStage(i) === 'scheduled')
@@ -971,7 +973,7 @@ function renderAll() {
   const prioCountEl = document.getElementById('prioCount');
   if (prioCountEl) prioCountEl.textContent = `共 ${hot.length} 项高优推进 · 点击查看详情`;
   document.getElementById('milestoneChips').innerHTML = hot.map((m, idx) => {
-    const cls = m.tier === 'S+' ? 'p-splus' : m.tier === 'S' ? 'p-s' : m.tier === 'A' ? 'p-a' : 'p-b';
+    const cls = m.tier === 'S+' ? 'p-splus' : m.tier === 'S' ? 'p-s' : m.tier === 'A' ? 'p-a' : m.tier === 'B' ? 'p-b' : 'p-c';
     const isToday = (m.meeting || '').includes('今天');
     const mtgStyle = isToday ? 'background:#EA4335;color:#fff;' : (getEffectiveStage(m) === 'dd' ? 'background:#F3E8FD;color:#8430CE;' : 'background:#E6F4EA;color:#1E8E3E;');
     return `
